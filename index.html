@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSV Data Viewer</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f4f4f4; }
+    </style>
+</head>
+<body>
+    <h2>Upload CSV to MongoDB</h2>
+    <input type="file" id="csvInput">
+    <button onclick="uploadCSV()">Upload</button>
+
+    <h2>Database Records (Via API Call)</h2>
+    <button onclick="fetchData()">Refresh Data</button>
+    <table id="dataTable"><thead><tr id="headers"></tr></thead><tbody id="rows"></tbody></table>
+
+    <script>
+        const API_URL = "http://127.0.0.1:5000/api";
+
+        async function uploadCSV() {
+            const file = document.getElementById('csvInput').files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+            await fetch(`${API_URL}/upload`, { method: 'POST', body: formData });
+            alert("Uploaded!");
+            fetchData(); // Automatically show data after upload
+        }
+
+        async function fetchData() {
+            const response = await fetch(`${API_URL}/data`);
+            const data = await response.json();
+            
+            const head = document.getElementById('headers');
+            const body = document.getElementById('rows');
+            head.innerHTML = ""; body.innerHTML = "";
+
+            if (data.length > 0) {
+                // Create headers dynamically
+                const keys = Object.keys(data[0]).filter(k => k !== '_id');
+                keys.forEach(k => head.innerHTML += `<th>${k}</th>`);
+                
+                // Create rows
+                data.forEach(item => {
+                    let row = "<tr>";
+                    keys.forEach(k => row += `<td>${item[k]}</td>`);
+                    body.innerHTML += row + "</tr>";
+                });
+            }
+        }
+    </script>
+</body>
+</html>
